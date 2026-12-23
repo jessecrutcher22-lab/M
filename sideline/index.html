@@ -484,6 +484,7 @@ tr.cr-me td { background: var(--accent-soft); }
   padding: 8px 10px; background: var(--surface); font-size: .85rem; }
 #careerBtn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 @media (max-width: 420px) { .cr-btn-label { display: none; } }
+.show-sm { display: none; }
 .plink { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit;
   cursor: pointer; text-align: left; text-decoration: underline; text-decoration-style: dotted;
   text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 3px; }
@@ -695,6 +696,7 @@ tr.cr-me td { background: var(--accent-soft); }
   table.data th, table.data td { padding: 10px 5px; font-size: .84rem; }
   table.data th { font-size: .72rem; }
   .col-hide-sm { display: none; }
+  .show-sm { display: block; }
   .col-hide-sm.col-shown { display: table-cell; }
   .sort-bar { display: flex; }
   .t-full { display: none; }
@@ -1271,6 +1273,22 @@ h3 { font-size: 1.05rem; }
       clock: { length: 80, periods: 2, periodWord: 'Half', unit: 'min', stoppage: 0,
                ot: { length: 10, periods: 2, word: 'Golden point', shortWord: 'GP' } },
       presets: ['nrl', 'rl_world']
+    },
+    cricket: {
+      id: 'cricket', name: 'Cricket', icon: '\u{1F3CF}',
+      scoreWord: 'Runs', scoreWordOne: 'run', playWord: 'score',
+      assistWord: 'Wickets', assistWordOne: 'wicket', shootoutWord: 'super over',
+      // T20, played ball by ball: lh / la are how strong each batting side is against the other's bowling
+      basePlays: 1, spread: 55, maxPlays: 2.2, band: 0.45,
+      homeAdvScale: 0.25, lineup: 11, starPower: 2, skillSpread: 10,
+      positions: [['BAT', 6, 1.4, 0.3], ['ALL', 3, 1.0, 1.0], ['BOWL', 5, 0.4, 1.5]],
+      units: [[1, 0.5], [4, 0.3], [6, 0.2]],
+      draws: true, shootout: true, otLabel: 'a super over', points: { win: 2, draw: 1, loss: 0 }, rankBy: 'points',
+      ranking: { spread: 0.62, homeAdv: 3, cap: 18, exchange: 0.7, bigWin: 40, bigMult: 1.5 },
+      // the clock runs in overs: twenty for each innings, one after the other
+      clock: { length: 40, periods: 2, periodWord: 'Innings', unit: 'over', overs: 20, stoppage: 0,
+               ot: { length: 2, periods: 1, word: 'Super over', shortWord: 'SO' } },
+      presets: ['bbl', 'ipl', 't20_world']
     },
     rugby: {
       id: 'rugby', name: 'Rugby union', icon: '🏉',
@@ -2024,6 +2042,100 @@ h3 { font-size: 1.05rem; }
     ]
   };
 
+  PRESETS.bbl = {
+    id: 'bbl', name: 'Big Bash League', country: 'Australia', flag: '\u{1F1E6}\u{1F1FA}', sport: 'cricket',
+    // the BBL finals: first plays second for a place in the final, the losers get another go
+    settings: { finals: { enabled: true, system: 'page4', size: 4 } },
+    teams: [
+      T('Perth Scorchers', 'SCO', 84, 86, '#F58220', '#000000'),
+      T('Sydney Sixers', 'SIX', 83, 84, '#E5007E', '#FFFFFF'),
+      T('Hobart Hurricanes', 'HUR', 84, 80, '#5B2C83', '#FFFFFF'),
+      T('Brisbane Heat', 'HEA', 82, 78, '#00B2A9', '#F6A01A'),
+      T('Melbourne Stars', 'STA', 82, 76, '#00A651', '#FFFFFF'),
+      T('Adelaide Strikers', 'STR', 78, 80, '#00A9E0', '#FFFFFF'),
+      T('Sydney Thunder', 'THU', 78, 79, '#97D700', '#000000'),
+      T('Melbourne Renegades', 'REN', 76, 77, '#E30613', '#000000')
+    ]
+  };
+
+  PRESETS.ipl = {
+    id: 'ipl', name: 'Indian Premier League', country: 'India', flag: '\u{1F1EE}\u{1F1F3}', sport: 'cricket',
+    // the IPL playoffs are a Page playoff: Qualifier 1, the Eliminator, Qualifier 2, the final
+    settings: { finals: { enabled: true, system: 'page4', size: 4 } },
+    teams: [
+      T('Mumbai Indians', 'MI', 86, 85, '#004BA0', '#D1AB3E'),
+      T('Royal Challengers Bengaluru', 'RCB', 87, 80, '#EC1C24', '#000000'),
+      T('Kolkata Knight Riders', 'KKR', 85, 84, '#3A225D', '#B3A123'),
+      T('Chennai Super Kings', 'CSK', 84, 84, '#FDB913', '#0081E9'),
+      T('Sunrisers Hyderabad', 'SRH', 88, 79, '#F7A721', '#000000'),
+      T('Punjab Kings', 'PBKS', 84, 79, '#ED1B24', '#DCDDDF'),
+      T('Rajasthan Royals', 'RR', 83, 82, '#EA1A85', '#254AA5'),
+      T('Gujarat Titans', 'GT', 82, 84, '#1B2133', '#B79F5D'),
+      T('Delhi Capitals', 'DC', 82, 80, '#17479E', '#EF1B23'),
+      T('Lucknow Super Giants', 'LSG', 81, 80, '#004F91', '#FBDD2B')
+    ]
+  };
+
+  PRESETS.t20_world = {
+    id: 't20_world', name: 'T20 World Cup', country: 'International', flag: '\u{1F30F}',
+    sport: 'cricket', format: 'worldcup',
+    settings: {
+      // twenty sides in four groups of five; the top two of each go through
+      groupSize: 5, qualifyPerGroup: 2, qualifyBestThirds: 0,
+      qualifying: {
+        order: ['ASI', 'EAP', 'EUR', 'AFR', 'AME'],
+        // the top twelve from last time keep their place, the hosts too
+        autoQualify: { mode: 'stayUp', keep: 12, host: true },
+        confs: {
+          ASI: { name: 'Asia',              slots: 7, groupSize: 0 },
+          EAP: { name: 'East Asia-Pacific', slots: 3, groupSize: 0 },
+          EUR: { name: 'Europe',            slots: 4, groupSize: 0 },
+          AFR: { name: 'Africa',            slots: 3, groupSize: 0 },
+          AME: { name: 'Americas',          slots: 3, groupSize: 0 }
+        }
+      }
+    },
+    teams: [
+      T('India', 'IND', 92, 90, '#0B4EA2', '#FF9933', 'ASI'),
+      T('Pakistan', 'PAK', 82, 86, '#01411C', '#FFFFFF', 'ASI'),
+      T('Sri Lanka', 'SL', 78, 80, '#0A2A6B', '#FFBE29', 'ASI'),
+      T('Afghanistan', 'AFG', 76, 84, '#0066CC', '#D32011', 'ASI'),
+      T('Bangladesh', 'BAN', 72, 76, '#006A4E', '#F42A41', 'ASI'),
+      T('Nepal', 'NEP', 60, 60, '#DC143C', '#003893', 'ASI'),
+      T('Oman', 'OMA', 58, 58, '#DB161B', '#008000', 'ASI'),
+      T('United Arab Emirates', 'UAE', 57, 56, '#00732F', '#FF0000', 'ASI'),
+      T('Hong Kong', 'HKG', 52, 50, '#DE2910', '#FFFFFF', 'ASI'),
+      T('Kuwait', 'KUW', 46, 46, '#007A3D', '#CE1126', 'ASI'),
+      T('Malaysia', 'MAS', 44, 44, '#010066', '#FFCC00', 'ASI'),
+      T('Australia', 'AUS', 89, 88, '#FFCD00', '#00843D', 'EAP'),
+      T('New Zealand', 'NZL', 84, 84, '#000000', '#FFFFFF', 'EAP'),
+      T('Papua New Guinea', 'PNG', 52, 54, '#000000', '#CE1126', 'EAP'),
+      T('Japan', 'JPN', 44, 46, '#FFFFFF', '#BC002D', 'EAP'),
+      T('Vanuatu', 'VAN', 42, 44, '#009543', '#D21034', 'EAP'),
+      T('Samoa', 'SAM', 40, 42, '#002B7F', '#CE1126', 'EAP'),
+      T('England', 'ENG', 88, 84, '#012169', '#C8102E', 'EUR'),
+      T('Ireland', 'IRE', 66, 66, '#169B62', '#FFFFFF', 'EUR'),
+      T('Netherlands', 'NED', 66, 66, '#F36C21', '#FFFFFF', 'EUR'),
+      T('Scotland', 'SCO', 65, 64, '#0065BF', '#FFFFFF', 'EUR'),
+      T('Italy', 'ITA', 56, 54, '#0066B2', '#FFFFFF', 'EUR'),
+      T('Germany', 'GER', 50, 50, '#000000', '#FFCE00', 'EUR'),
+      T('Jersey', 'JER', 48, 48, '#FFFFFF', '#E8112D', 'EUR'),
+      T('Denmark', 'DEN', 46, 46, '#C8102E', '#FFFFFF', 'EUR'),
+      T('South Africa', 'RSA', 86, 86, '#007A4D', '#FFB612', 'AFR'),
+      T('Zimbabwe', 'ZIM', 64, 66, '#EF3340', '#FFD200', 'AFR'),
+      T('Namibia', 'NAM', 62, 62, '#003580', '#D21034', 'AFR'),
+      T('Uganda', 'UGA', 54, 56, '#000000', '#FCDC04', 'AFR'),
+      T('Kenya', 'KEN', 50, 52, '#006600', '#BB0000', 'AFR'),
+      T('Tanzania', 'TAN', 46, 46, '#1EB53A', '#00A3DD', 'AFR'),
+      T('Nigeria', 'NGA', 44, 44, '#008751', '#FFFFFF', 'AFR'),
+      T('West Indies', 'WI', 83, 78, '#7B0041', '#FFC72C', 'AME'),
+      T('United States', 'USA', 62, 60, '#0C2340', '#C8102E', 'AME'),
+      T('Canada', 'CAN', 56, 56, '#C8102E', '#FFFFFF', 'AME'),
+      T('Bermuda', 'BER', 44, 44, '#00205B', '#C8102E', 'AME'),
+      T('Cayman Islands', 'CAY', 40, 40, '#012169', '#C8102E', 'AME')
+    ]
+  };
+
   // every preset knows its sport; football is the default
   Object.keys(PRESETS).forEach(function (k) { if (!PRESETS[k].sport) PRESETS[k].sport = 'football'; });
 
@@ -2046,7 +2158,7 @@ h3 { font-size: 1.05rem; }
   LS.data = {
     presets: PRESETS,
     sports: SPORTS,
-    sportList: ['football', 'basketball', 'american', 'hockey', 'baseball', 'rugby', 'rugbyleague'],
+    sportList: ['football', 'basketball', 'american', 'hockey', 'baseball', 'rugby', 'rugbyleague', 'cricket'],
     presetList: ['premier', 'laliga', 'seriea', 'bundesliga', 'ligue1', 'eredivisie', 'world'],
     firstNames: FIRST,
     lastNames: LAST,
@@ -3034,7 +3146,7 @@ h3 { font-size: 1.05rem; }
      gap between him and whoever comes in. A club with depth shrugs it off; a
      one-star side feels it. Rates are per player in the line-up, per match. */
   var INJURY_RATE = {
-    football: 0.009, hockey: 0.007, basketball: 0.006, baseball: 0.004,
+    football: 0.009, hockey: 0.007, basketball: 0.006, baseball: 0.004, cricket: 0.004,
     american: 0.012, rugbyleague: 0.016, rugby: 0.016
   };
   // bookings, sendings-off, and how many bookings earn a one-match ban
@@ -3143,7 +3255,243 @@ h3 { font-size: 1.05rem; }
     }
   }
 
+  /* --------------------------------------------------------------- cricket */
+
+  /* Cricket is played ball by ball rather than as a string of scoring plays:
+     a T20 innings of twenty six-ball overs each, ten wickets, and a chase
+     that stops when the target is passed. The ratings work the same way as
+     every other sport: a side's attack is its batting, its defence its
+     bowling, and lh / la (how dangerous each side is with the bat against the
+     other's bowling) set the run rate and how often a wicket falls.
+
+     Events are one per batter per over (the runs he made in it) plus one per
+     wicket, which keeps a match small enough to store but still lets the live
+     ticker tell the innings over by over. A wicket event carries no scorer, so
+     nothing that tallies scorers counts it. */
+
+  var CRICKET_OVERS = 20;
+  // which overs each of the five bowlers sends down: four each, never two in a row
+  var BOWL_PLAN = [0, 1, 0, 1, 2, 3, 2, 3, 4, 2, 4, 3, 4, 1, 2, 3, 0, 1, 4, 0];
+  var HOW_OUT = [['c', 0.6], ['b', 0.2], ['lbw', 0.12], ['ro', 0.06], ['st', 0.02]];
+
+  function isCricket(sport) { return !!sport && sport.id === 'cricket'; }
+
+  // Eleven from the fit squad: five batters, two all-rounders, four bowlers,
+  // topped up from whoever is left when injuries bite.
+  function cricketXI(team) {
+    var pool = (team._avail || team.players).slice().sort(function (x, y) { return y.skill - x.skill; });
+    var want = { BAT: 5, ALL: 2, BOWL: 4 }, xi = [], used = {};
+    ['BAT', 'ALL', 'BOWL'].forEach(function (pos) {
+      pool.forEach(function (p) {
+        if (want[pos] > 0 && p.pos === pos && !used[p.id]) { xi.push(p); used[p.id] = true; want[pos]--; }
+      });
+    });
+    pool.forEach(function (p) { if (xi.length < 11 && !used[p.id]) { xi.push(p); used[p.id] = true; } });
+    var rank = { BAT: 0, ALL: 1, BOWL: 2 };
+    var order = xi.slice().sort(function (x, y) { return (rank[x.pos] - rank[y.pos]) || (y.skill - x.skill); });
+    var bowlers = xi.filter(function (p) { return p.pos !== 'BAT'; })
+      .sort(function (x, y) { return (x.pos === 'BOWL' ? 0 : 1) - (y.pos === 'BOWL' ? 0 : 1) || y.skill - x.skill; });
+    // a side short of bowlers turns its best batters' arms over
+    xi.forEach(function (p) { if (bowlers.length < 5 && bowlers.indexOf(p) < 0) bowlers.push(p); });
+    return { xi: xi, order: order, bowlers: bowlers.slice(0, 5) };
+  }
+  function batSkill(p) { return p.pos === 'BAT' ? p.skill : p.pos === 'ALL' ? p.skill * 0.88 : p.skill * 0.55; }
+  function bowlSkill(p) { return p.pos === 'BOWL' ? p.skill : p.pos === 'ALL' ? p.skill * 0.9 : p.skill * 0.6; }
+
+  function pickHow(rng) {
+    var r = rng.next(), acc = 0;
+    for (var i = 0; i < HOW_OUT.length; i++) { acc += HOW_OUT[i][1]; if (r < acc) return HOW_OUT[i][0]; }
+    return 'c';
+  }
+
+  // One innings. k is how strong this batting side is against that bowling (1 is even).
+  function cricketInnings(match, side, bat, bowl, k, target, base, rng, card) {
+    var runs = 0, wkts = 0, balls = 0;
+    var order = bat.order, next = 2;
+    var striker = order[0], other = order[1];
+    var score = {};    // per batter: runs, balls
+    order.forEach(function (p) { score[p.id] = { r: 0, b: 0, out: null }; });
+    var spell = {};    // per bowler: overs, runs, wickets
+    bowl.bowlers.forEach(function (p) { spell[p.id] = { o: 0, r: 0, w: 0 }; });
+    var ev = match.events;
+    for (var over = 0; over < CRICKET_OVERS && wkts < 10; over++) {
+      var bowler = bowl.bowlers[BOWL_PLAN[over] % bowl.bowlers.length];
+      var bs = spell[bowler.id];
+      var inOver = {}, legal = 0, extrasOver = 0;
+      // the powerplay and the death overs go harder, for runs and for wickets
+      var phase = over < 6 ? 1.08 : over >= 16 ? 1.3 : 0.95;
+      var risk = over >= 16 ? 1.3 : 1;
+      while (legal < 6 && wkts < 10) {
+        // a wide or no-ball now and then: a run to the total and the ball again
+        if (rng.next() < 0.045) { runs++; extrasOver++; bs.r++; if (target && runs >= target) break; continue; }
+        legal++; balls++;
+        var edge = Math.exp((batSkill(striker) - bowlSkill(bowler)) / 45);
+        var pw = 0.05 * risk / Math.sqrt(k * edge);
+        if (rng.next() < pw) {
+          var how = pickHow(rng);
+          var sc = score[striker.id];
+          sc.b++;
+          sc.out = how;
+          wkts++;
+          var fielder = how === 'c' || how === 'st' || how === 'ro'
+            ? bowl.xi[rng.int(0, bowl.xi.length - 1)] : null;
+          if (how !== 'ro') { bs.w++; bowler.a++; bowler.ca++; }
+          ev.push({ min: base + over + legal / 6,
+            side: side, v: 0, s: null, a: null, out: striker.id, how: how,
+            b: how === 'ro' ? null : bowler.id, f: fielder ? fielder.id : null, r: sc.r, bf: sc.b });
+          if (next < order.length) striker = order[next++];
+          else break;
+          continue;
+        }
+        var b4 = 0.115 * k * edge * phase, b6 = 0.05 * Math.pow(k * edge, 1.4) * phase * phase;
+        var p1 = 0.37, p2 = 0.075, p3 = 0.008;
+        var r = rng.next(), got = 0;
+        if (r < b6) got = 6;
+        else if (r < b6 + b4) got = 4;
+        else if (r < b6 + b4 + p3) got = 3;
+        else if (r < b6 + b4 + p3 + p2) got = 2;
+        else if (r < b6 + b4 + p3 + p2 + p1) got = 1;
+        var s = score[striker.id];
+        s.r += got; s.b++;
+        runs += got; bs.r += got;
+        if (got) inOver[striker.id] = (inOver[striker.id] || 0) + got;
+        if (got % 2 === 1) { var t1 = striker; striker = other; other = t1; }
+        if (target && runs >= target) break;
+      }
+      bs.o++;
+      // the over goes into the record: each batter's runs in it, and any extras
+      var at = base + over + legal / 6;
+      Object.keys(inOver).forEach(function (id) { ev.push({ min: at, side: side, v: inOver[id], s: id, a: null, c: 1 }); });
+      if (extrasOver) ev.push({ min: at, side: side, v: extrasOver, s: null, a: null, x: 1 });
+      if (target && runs >= target) break;
+      var t2 = striker; striker = other; other = t2;
+    }
+    // what everyone made, onto their records
+    order.forEach(function (p) {
+      var sc = score[p.id];
+      if (!sc.b && !sc.out && p !== striker && p !== other) return;
+      p.g += sc.r; p.cg += sc.r;
+      if (sc.r >= 100) { p.f100 = (p.f100 || 0) + 1; p.cf100 = (p.cf100 || 0) + 1; }
+      else if (sc.r >= 50) { p.f50 = (p.f50 || 0) + 1; p.cf50 = (p.cf50 || 0) + 1; }
+      if (sc.r > (p.hs || 0)) p.hs = sc.r;
+      if (sc.r > (p.chs || 0)) p.chs = sc.r;
+    });
+    card[side] = {
+      runs: runs, wkts: wkts, balls: balls,
+      bat: order.filter(function (p) { var sc = score[p.id]; return sc.b || sc.out || p === striker || p === other; })
+        .map(function (p) { var sc = score[p.id]; return [p.id, sc.r, sc.b, sc.out]; }),
+      bowl: bowl.bowlers.filter(function (p) { return spell[p.id].o; })
+        .map(function (p) { var b = spell[p.id]; return [p.id, b.o, b.r, b.w]; })
+    };
+    return runs;
+  }
+
+  function oversText(balls) { return Math.floor(balls / 6) + (balls % 6 ? '.' + (balls % 6) : ''); }
+
+  function playCricket(match, h, a, lh, la, sport, settings, rng) {
+    match.played = true;
+    match.xg = [Math.round(lh * 100) / 100, Math.round(la * 100) / 100];
+    match.events = [];
+    match.ot = false;
+    var H = cricketXI(h), A = cricketXI(a);
+    // the toss: the winner usually bowls first and chases
+    var chaseH = rng.next() < 0.5 ? rng.next() < 0.6 : rng.next() >= 0.6;
+    match.cricket = { chaseH: chaseH };
+    var card = {};
+    var first = chaseH ? 'a' : 'h', second = chaseH ? 'h' : 'a';
+    var r1 = cricketInnings(match, first, first === 'h' ? H : A, first === 'h' ? A : H, first === 'h' ? lh : la, 0, 0, rng, card);
+    cricketInnings(match, second, second === 'h' ? H : A, second === 'h' ? A : H, second === 'h' ? lh : la, r1 + 1, CRICKET_OVERS, rng, card);
+    match.hg = card.h.runs; match.ag = card.a.runs;
+    match.cricket.h = { w: card.h.wkts, o: oversText(card.h.balls), bat: card.h.bat, bowl: card.h.bowl };
+    match.cricket.a = { w: card.a.wkts, o: oversText(card.a.balls), bat: card.a.bat, bowl: card.a.bowl };
+    match.cricket.first = first;
+    // a tie in a game that must have a winner goes to a super over
+    if (match.hg === match.ag && (match.mustDecide || !sport.draws || (settings && settings.noDraws))) {
+      var so = [0, 0], guard = 0;
+      while (so[0] === so[1] && guard++ < 20) {
+        so = [superOver(lh, rng), superOver(la, rng)];
+      }
+      if (so[0] === so[1]) so[rng.next() < 0.5 ? 0 : 1]++;
+      match.ot = true;
+      match.pens = so;
+      match.shootoutWinner = so[0] > so[1] ? match.h : match.a;
+    }
+    match.events.sort(function (x, y) { return x.min - y.min; });
+    cricketAfter(match, h, a, H, A, sport, settings, rng);
+    return match;
+  }
+
+  function superOver(k, rng) {
+    var r = 0, w = 0;
+    for (var b = 0; b < 6 && w < 2; b++) {
+      if (rng.next() < 0.1 / k) { w++; continue; }
+      var x = rng.next();
+      r += x < 0.12 * k ? 6 : x < 0.32 * k ? 4 : x < 0.75 ? 1 : x < 0.85 ? 2 : 0;
+    }
+    return r;
+  }
+
+  // How a result reads: by runs for the side batting first, by wickets for a chase.
+  function cricketResult(match, map) {
+    var c = match.cricket;
+    if (!c || !match.played) return '';
+    var h = map[match.h], a = map[match.a];
+    if (match.pens) {
+      var w = match.shootoutWinner === match.h ? h : a;
+      return (w ? w.name : '') + ' win the super over ' + Math.max(match.pens[0], match.pens[1]) + '\u2013' + Math.min(match.pens[0], match.pens[1]);
+    }
+    if (match.hg === match.ag) return 'Match tied';
+    var winSide = match.hg > match.ag ? 'h' : 'a', win = winSide === 'h' ? h : a;
+    if (winSide === c.first) {
+      var m = Math.abs(match.hg - match.ag);
+      return win.name + ' win by ' + m + (m === 1 ? ' run' : ' runs');
+    }
+    var left = 10 - c[winSide].w;
+    var balls = CRICKET_OVERS * 6 - (function (o) { var p = String(o).split('.'); return +p[0] * 6 + (+p[1] || 0); })(c[winSide].o);
+    return win.name + ' win by ' + left + (left === 1 ? ' wicket' : ' wickets') + (balls > 0 ? ' (' + balls + (balls === 1 ? ' ball' : ' balls') + ' left)' : '');
+  }
+
+  // Appearances for the eleven, the player of the match, and the injuries.
+  function cricketAfter(match, h, a, H, A, sport, settings, rng) {
+    [H, A].forEach(function (s) { s.xi.forEach(function (p) { p.apps++; p.capps++; }); });
+    // player of the match: runs, plus twenty a wicket, plus a share of the win
+    var best = null, win = match.pens ? (match.shootoutWinner === match.h ? 'h' : 'a')
+      : match.hg > match.ag ? 'h' : match.ag > match.hg ? 'a' : null;
+    ['h', 'a'].forEach(function (side) {
+      var c = match.cricket[side];
+      var pts = {};
+      c.bat.forEach(function (b) { pts[b[0]] = (pts[b[0]] || 0) + b[1]; });
+      Object.keys(pts).forEach(function (id) {
+        var v = pts[id] + (side === win ? 8 : 0);
+        if (!best || v > best.v) best = { id: id, v: v };
+      });
+    });
+    ['h', 'a'].forEach(function (side) {
+      // a bowling side is the one whose card the other batted against
+      var bowlSide = side === 'h' ? 'a' : 'h';
+      match.cricket[side].bowl.forEach(function (b) {
+        var v = b[3] * 22 - Math.max(0, b[2] - b[1] * 8) * 0.5 + (bowlSide === win ? 8 : 0);
+        if (!best || v > best.v) best = { id: b[0], v: v };
+      });
+    });
+    var everyone = {};
+    h.players.concat(a.players).forEach(function (p) { everyone[p.id] = p; });
+    match.potm = best ? best.id : null;
+    if (best && everyone[best.id]) {
+      everyone[best.id].motm = (everyone[best.id].motm || 0) + 1;
+      everyone[best.id].cmotm = (everyone[best.id].cmotm || 0) + 1;
+    }
+    match.inc = [];
+    if (!injuriesOn(settings)) return;
+    var outH = h.players.filter(function (p) { return H.xi.indexOf(p) < 0; });
+    var outA = a.players.filter(function (p) { return A.xi.indexOf(p) < 0; });
+    incidents(match, h, 'h', H.xi, outH.filter(function (p) { return p.inj > 0 || p.sus > 0; }), sport, rng);
+    incidents(match, a, 'a', A.xi, outA.filter(function (p) { return p.inj > 0 || p.sus > 0; }), sport, rng);
+    match.inc.sort(function (x, y) { return x.min - y.min; });
+  }
+
   function playOut(match, h, a, lh, la, sport, settings, rng) {
+    if (isCricket(sport)) return playCricket(match, h, a, lh, la, sport, settings, rng);
 
     match.played = true;
     match.xg = [Math.round(lh * 100) / 100, Math.round(la * 100) / 100];
@@ -3275,6 +3623,15 @@ h3 { font-size: 1.05rem; }
     var c = clockOf(sport);
     var end = regulationEnd(c);
     if (c.unit === 'inning') return 'Inn ' + Math.max(1, Math.round(t));
+    if (c.unit === 'over') {
+      // overs and balls, innings by innings: 12.3 is the third ball of the thirteenth over
+      var per = c.overs || c.length / 2;
+      if (t > c.length) return 'Super over';
+      var inn = t > per ? 2 : 1, x = Math.max(0, t - (inn - 1) * per);
+      var ov = Math.floor(x + 1e-9), ball = Math.round((x - ov) * 6);
+      if (ball >= 6) { ov++; ball = 0; }
+      return (inn === 2 ? '2nd ' : '1st ') + ov + '.' + ball;
+    }
     if (t > end) return (c.length + (t - end)) + "'";
     if (t > c.length) return c.length + '+' + (t - c.length) + "'";
     return t + "'";
@@ -4055,7 +4412,7 @@ h3 { font-size: 1.05rem; }
           (p.log = p.log || []).push({ n: comp.season ? comp.season.number : 0, apps: p.apps, g: p.g,
             a: p.a, t: p.t || 0, m: p.motm || 0, sk: p.skill });
         }
-        p.t = 0;
+        p.t = 0; p.f50 = 0; p.f100 = 0; p.hs = 0;
         p.skill = clamp(p.skill + rng.int(-3, 3), 25, 99);
         p.seasons++;
         p.g = 0; p.a = 0; p.apps = 0;
@@ -4100,6 +4457,8 @@ h3 { font-size: 1.05rem; }
     topScorers: topScorers,
     playerPhase: playerPhase,
     isTry: isTry,
+    isCricket: isCricket,
+    cricketResult: cricketResult,
     hasTries: hasTries,
     careerScorers: careerScorers,
     newSeason: newSeason,
@@ -4444,6 +4803,8 @@ h3 { font-size: 1.05rem; }
         p.inj = 0; p.sus = 0; p.yc = 0;
         p.cmotm = Math.max(0, (p.cmotm || 0) - (p.motm || 0)); p.motm = 0;
         p.ct = Math.max(0, (p.ct || 0) - (p.t || 0)); p.t = 0;
+        p.cf50 = Math.max(0, (p.cf50 || 0) - (p.f50 || 0)); p.cf100 = Math.max(0, (p.cf100 || 0) - (p.f100 || 0));
+        p.f50 = 0; p.f100 = 0; p.hs = 0;
       });
     });
   }
@@ -6115,7 +6476,8 @@ h3 { font-size: 1.05rem; }
     baseball: { step: 50, pop: 100 },
     american: { step: 500, pop: 2000 },
     rugbyleague: { step: 250, pop: 1000 },
-    rugby: { step: 250, pop: 1000 }
+    rugby: { step: 250, pop: 1000 },
+    cricket: { step: 1000, pop: 2500 }
   };
 
   // Matches each side plays in a season, as the fixture list stands.
@@ -6144,7 +6506,7 @@ h3 { font-size: 1.05rem; }
   }
   // Scoring plays are only rare enough to count one by one in the low-scoring
   // sports; elsewhere a haul is measured in points instead.
-  function haulMin(sp) { return sp.basePlays <= 3.5 ? 3 : 0; }
+  function haulMin(sp) { return sp.id === 'cricket' ? 0 : sp.basePlays <= 3.5 ? 3 : 0; }
   function pairKey(a, b) { return a < b ? a + '|' + b : b + '|' + a; }
   function isCup(comp) { return comp.format !== 'league' || !!comp.origin; }
   function hasFinals(comp) {
@@ -6624,6 +6986,18 @@ h3 { font-size: 1.05rem; }
       tally[ev.s].v += ev.v || 1;
     });
 
+    if (m.cricket) {
+      ['h', 'a'].forEach(function (side) {
+        (m.cricket[side].bowl || []).forEach(function (b) {
+          var bp = ctx.players[b[0]];
+          if (!bp || b[3] < 5) return;
+          var bt = side === 'h' ? a : h, opp = side === 'h' ? h : a;
+          push(comp, { at: 'match', k: 'haul', w: b[3] >= 6 ? 3 : 2, mid: m.id, md: m.md, teams: [bt.id], s: bp.id, min: null,
+            text: bp.name + ' takes ' + b[3] + ' for ' + b[2] + ' against ' + opp.name + '. A five-wicket haul!' });
+        });
+      });
+    }
+
     order.forEach(function (pid) {
       var x = tally[pid], p = x.p, t = x.t;
       var clubBefore = (R.club[t.id] || {})[p.name] || 0;
@@ -6674,6 +7048,11 @@ h3 { font-size: 1.05rem; }
         } else {
           moment(plays >= 4 ? 2 : 1, 'haul', cap(what) + ' for ' + p.name + ' against ' + x.opp.name + '.', ev);
         }
+      }
+
+      // cricket's landmarks are the hundred and, below, the five-wicket haul
+      if (sp.id === 'cricket' && x.v >= 100) {
+        moment(x.v >= 150 ? 3 : 2, 'haul', p.name + ' makes ' + x.v + ' against ' + x.opp.name + '. A hundred!', x.evs[x.evs.length - 1]);
       }
 
       // a single-game points record in the high-scoring sports
@@ -8505,6 +8884,14 @@ h3 { font-size: 1.05rem; }
     return '<span class="kit' + (big ? ' kit-lg' : '') + '" aria-hidden="true">' +
       '<i style="background:' + esc(t.c1) + '"></i><b style="background:' + esc(t.c2) + '"></b></span>';
   }
+  // What the second stat is called: assists everywhere, wickets in cricket.
+  function AW(sp) { return (sp && sp.assistWord) || 'Assists'; }
+  function aw(sp, n) {
+    var one = (sp && sp.assistWordOne) || 'assist', many = ((sp && sp.assistWord) || 'Assists').toLowerCase();
+    return n + ' ' + (n === 1 ? one : many);
+  }
+  function penWord(sp) { return (sp && sp.shootoutWord) || 'penalties'; }
+
   // A player's name that opens his profile. back: 'match:<id>' or 'team:<id>'
   // for a way back to where it was tapped.
   function pLink(comp, t, p, back) {
@@ -9592,7 +9979,7 @@ h3 { font-size: 1.05rem; }
               '<span><span class="strong">' + pLink(comp, x.t, x.p) + '</span> ' +
               '<span class="tiny muted">' + esc(x.t.abbr) + ' · ' + x.p.pos + '</span></span></span></td>' +
               '<td class="strong">' + x.g + '</td>' +
-              '<td class="muted small">' + x.a + ' ast</td></tr>';
+              '<td class="muted small">' + x.a + ' ' + (E.isCricket(sportOf(comp)) ? 'wkts' : 'ast') + '</td></tr>';
           }).join('') + '</tbody></table></div>' :
           '<div class="card-body"><p class="small muted" style="margin:0">No goals scored yet.</p></div>') +
       '</div>';
@@ -9645,7 +10032,7 @@ h3 { font-size: 1.05rem; }
     var score = m.played
       ? '<span class="score">' + m.hg + ' – ' + m.ag + '</span>'
       : '<span class="score pending">v</span>';
-    var note = m.pens ? 'pens ' + m.pens[0] + '–' + m.pens[1] : (m.ot ? 'after overtime' : '');
+    var note = m.pens ? (E.isCricket(sportOf(comp)) ? 'super over ' : 'pens ') + m.pens[0] + '–' + m.pens[1] : (m.ot ? 'after overtime' : '');
     var pens = note ? '<div class="tiny muted center">' + note + '</div>' : '';
     var rival = comp ? rivalBadge(comp, m) : '';
     if (rival) rival = '<div class="center" style="margin-top:3px">' + rival + '</div>';
@@ -11146,7 +11533,7 @@ h3 { font-size: 1.05rem; }
             (m.round !== m.weekLabel ?
               '<div class="tie-row tiny muted" style="padding-bottom:2px">' + esc(m.round) + '</div>' : '') +
             row(h, m.hg, m.tieWinner === m.h) + row(a, m.ag, m.tieWinner === m.a) +
-            (m.pens ? '<div class="tie-row tiny muted">pens ' + m.pens[0] + '–' + m.pens[1] + '</div>' :
+            (m.pens ? '<div class="tie-row tiny muted">' + (E.isCricket(sportOf(comp)) ? 'super over ' : 'pens ') + m.pens[0] + '–' + m.pens[1] + '</div>' :
               m.ot ? '<div class="tie-row tiny muted">after extra time</div>' : '') +
             '</div>';
         }).join('') + '</div></div>';
@@ -11336,7 +11723,7 @@ h3 { font-size: 1.05rem; }
       comp: comp, m: m, sp: sp, players: players,
       end: E.fullTime(sp, !!m.ot),
       evs: (m.events || []).slice().sort(function (x, y) { return x.min - y.min; }),
-      i: 0, t: 0, hg: 0, ag: 0, speed: 1, paused: false, done: false,
+      i: 0, t: 0, hg: 0, ag: 0, wk: { h: 0, a: 0 }, speed: 1, paused: false, done: false,
       pending: pending, timer: null, career: !!(opts && opts.career),
       stakes: stakes, seq: seq, shown: {}, rivalry: rivalry,
       keys: keyPlayers(comp, m), today: {}, ast: {},
@@ -11396,6 +11783,7 @@ h3 { font-size: 1.05rem; }
     while (live.i < live.evs.length && live.evs[live.i].min <= live.t) {
       var ev = live.evs[live.i++];
       if (ev.side === 'h') live.hg += ev.v; else live.ag += ev.v;
+      if (ev.out) live.wk[ev.side] = (live.wk[ev.side] || 0) + 1;
       if (ev.s) live.today[ev.s] = (live.today[ev.s] || 0) + (ev.v || 1);
       if (ev.a) live.ast[ev.a] = (live.ast[ev.a] || 0) + 1;
       out.push(ev);
@@ -11410,6 +11798,17 @@ h3 { font-size: 1.05rem; }
   function liveFeedRow(ev) {
     var map = E.teamsById(live.comp);
     var team = ev.side === 'h' ? map[live.m.h] : map[live.m.a];
+    if (E.isCricket(live.sp)) {
+      var main = ev.out
+        ? '\u261D\uFE0F <b>OUT</b> ' + esc((live.players[ev.out] || {}).name || 'Unknown') + ' ' + ev.r + ' (' + ev.bf + ')'
+        : ev.x ? 'Extras <span class="muted tiny">+' + ev.v + '</span>'
+        : esc((live.players[ev.s] || {}).name || 'Unknown') + ' <span class="muted tiny">+' + ev.v + '</span>';
+      return '<div class="live-ev' + (ev.out ? ' live-inc' : '') + '">' +
+        '<span class="le-min">' + esc(E.clockLabel(live.sp, ev.min)) + '</span>' +
+        '<span class="le-kit">' + kit(team) + '</span>' +
+        '<span class="le-name">' + main + '</span>' +
+        '<span class="le-note tiny muted">' + (ev.out ? esc(dismissal(ev, live.players)) : '') + '</span></div>';
+    }
     var p = live.players[ev.s], as = live.players[ev.a];
     var multi = live.sp.units.length > 1;
     return '<div class="live-ev">' +
@@ -11433,7 +11832,9 @@ h3 { font-size: 1.05rem; }
         : per.word + ' ' + per.n + (per.of > 1 ? ' of ' + per.of : '');
     }
     if (barEl) barEl.style.width = Math.round((live.t / live.end) * 100) + '%';
-    if (scoreEl) scoreEl.textContent = live.hg + ' – ' + live.ag;
+    if (scoreEl) scoreEl.textContent = E.isCricket(live.sp)
+      ? live.hg + '/' + live.wk.h + ' – ' + live.ag + '/' + live.wk.a
+      : live.hg + ' – ' + live.ag;
     if (fresh.length && feed) {
       var empty = $('#liveEmpty');
       if (empty && empty.parentNode) empty.parentNode.removeChild(empty);
@@ -11484,7 +11885,7 @@ h3 { font-size: 1.05rem; }
     var map = E.teamsById(comp), h = map[m.h], a = map[m.a];
     var verdict = m.pens
       ? (m.shootoutWinner === m.h ? h.name : a.name) + ' win ' +
-        m.pens[0] + '–' + m.pens[1] + ' on penalties'
+        m.pens[0] + '–' + m.pens[1] + (E.isCricket(live.sp) ? ' in the super over' : ' on penalties')
       : m.ot ? 'Settled in ' + (live.sp.otLabel || (E.clockOf(live.sp).ot || {}).word || 'overtime')
       : m.hg === m.ag ? 'Full time — honours even'
       : (m.hg > m.ag ? h.name : a.name) + ' take it';
@@ -11653,6 +12054,60 @@ h3 { font-size: 1.05rem; }
       '<div class="section-title">Last meetings</div>' + last;
   }
 
+  // How a batter got out, scorecard style.
+  function dismissal(ev, players) {
+    if (!ev) return 'not out';
+    var b = players[ev.b], f = players[ev.f];
+    var bn = b ? b.name : '', fn = f ? f.name : '';
+    switch (ev.how) {
+      case 'b': return 'b ' + bn;
+      case 'lbw': return 'lbw b ' + bn;
+      case 'ro': return 'run out' + (fn ? ' (' + fn + ')' : '');
+      case 'st': return 'st ' + fn + ' b ' + bn;
+      default: return ev.f && ev.f === ev.b ? 'c & b ' + bn : 'c ' + fn + ' b ' + bn;
+    }
+  }
+  function cricketScore(m, side) {
+    var c = m.cricket && m.cricket[side];
+    if (!c) return String(side === 'h' ? m.hg : m.ag);
+    var r = side === 'h' ? m.hg : m.ag;
+    return r + (c.w < 10 ? '/' + c.w : '');
+  }
+
+  // Both innings: who batted and how they went, who bowled and what it cost.
+  function cricketCard(comp, m, back) {
+    var map = E.teamsById(comp), c = m.cricket;
+    var players = {}, teamOf = {};
+    [map[m.h], map[m.a]].forEach(function (t) { t.players.forEach(function (p) { players[p.id] = p; teamOf[p.id] = t; }); });
+    var outEv = {};
+    (m.events || []).forEach(function (ev) { if (ev.out) outEv[ev.out] = ev; });
+    function name(id) { var p = players[id]; return p ? pLink(comp, teamOf[id], p, back) : 'Unknown'; }
+    var sides = [c.first, c.first === 'h' ? 'a' : 'h'];
+    return sides.map(function (side) {
+      var t = side === 'h' ? map[m.h] : map[m.a], inn = c[side];
+      var extras = (side === 'h' ? m.hg : m.ag) - inn.bat.reduce(function (n, b) { return n + b[1]; }, 0);
+      return '<div class="section-title" style="display:flex;justify-content:space-between;gap:8px">' +
+          '<span>' + kit(t) + ' ' + esc(t.name) + '</span><span>' + cricketScore(m, side) + ' <span class="muted">(' + inn.o + ' ov)</span></span></div>' +
+        '<div class="table-wrap" style="margin-bottom:8px"><table class="data"><thead><tr><th class="l">Batter</th>' +
+          '<th class="l col-hide-sm"></th><th>R</th><th>B</th><th class="col-hide-sm">SR</th></tr></thead><tbody>' +
+        inn.bat.map(function (b) {
+          return '<tr><td class="l' + (b[1] >= 50 ? ' strong' : '') + '">' + name(b[0]) +
+            '<div class="tiny muted show-sm">' + esc(dismissal(outEv[b[0]], players)) + '</div></td>' +
+            '<td class="l small muted col-hide-sm">' + esc(dismissal(outEv[b[0]], players)) + '</td>' +
+            '<td class="strong">' + b[1] + (b[3] ? '' : '*') + '</td><td class="muted">' + b[2] + '</td>' +
+            '<td class="muted col-hide-sm">' + (b[2] ? Math.round(b[1] / b[2] * 100) : 0) + '</td></tr>';
+        }).join('') +
+        (extras > 0 ? '<tr><td class="l muted">Extras</td><td class="col-hide-sm"></td><td>' + extras + '</td><td></td><td class="col-hide-sm"></td></tr>' : '') +
+        '</tbody></table></div>' +
+        '<div class="table-wrap" style="margin-bottom:14px"><table class="data"><thead><tr><th class="l">Bowler</th>' +
+          '<th>O</th><th>R</th><th>W</th><th class="col-hide-sm">Econ</th></tr></thead><tbody>' +
+        inn.bowl.map(function (b) {
+          return '<tr><td class="l' + (b[3] >= 3 ? ' strong' : '') + '">' + name(b[0]) + '</td><td class="muted">' + b[1] + '</td>' +
+            '<td>' + b[2] + '</td><td class="strong">' + b[3] + '</td><td class="muted col-hide-sm">' + (b[1] ? (b[2] / b[1]).toFixed(1) : '\u2013') + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
+    }).join('');
+  }
+
   function showMatch(comp, id) {
     var s = comp.season, map = E.teamsById(comp);
     var m = null;
@@ -11668,7 +12123,7 @@ h3 { font-size: 1.05rem; }
         '<div class="strong" style="margin-top:6px">' + esc(h.name) + '</div>' +
         '<div class="tiny muted">ATT ' + h.att + ' · DEF ' + h.def + '</div></div>' +
         '<div style="font-size:2rem;font-weight:700;font-variant-numeric:tabular-nums">' +
-          (m.played ? m.hg + ' – ' + m.ag : 'v') + '</div>' +
+          (m.played ? (m.cricket ? cricketScore(m, 'h') + ' – ' + cricketScore(m, 'a') : m.hg + ' – ' + m.ag) : 'v') + '</div>' +
         '<div><div style="font-size:1.6rem">' + kit(a, true) + '</div>' +
         '<div class="strong" style="margin-top:6px">' + esc(a.name) + '</div>' +
         '<div class="tiny muted">ATT ' + a.att + ' · DEF ' + a.def + '</div></div>' +
@@ -11681,8 +12136,9 @@ h3 { font-size: 1.05rem; }
        m.stage === 'ko' ? esc(m.round) + (m.leg ? ' · leg ' + m.leg : '') :
        m.stage === 'group' ? 'Group ' + String.fromCharCode(65 + m.group) + ' · matchday ' + (m.md + 1) :
        'Matchday ' + (m.md + 1)) +
-      (m.pens ? ' · won ' + m.pens[0] + '–' + m.pens[1] + ' on penalties' : '') +
-      (m.ot ? ' · decided in ' + esc(sportOf(comp).otLabel || 'overtime') : '') +
+      (m.pens && !E.isCricket(sportOf(comp)) ? ' · won ' + m.pens[0] + '–' + m.pens[1] + ' on penalties' : '') +
+      (m.ot && !m.cricket ? ' · decided in ' + esc(sportOf(comp).otLabel || 'overtime') : '') +
+      (m.cricket ? '<div class="strong" style="margin-top:6px;color:var(--text)">' + esc(E.cricketResult(m, E.teamsById(comp))) + '</div>' : '') +
       '</div>';
 
     var sp = sportOf(comp);
@@ -11713,7 +12169,7 @@ h3 { font-size: 1.05rem; }
 
     // kept deliberately plain: who, when, the rivalry and the record between them
     modal(h.abbr + ' v ' + a.abbr, head + meta + rivalCallout(comp, m) + matchPlayers(comp, m) +
-      h2hBlock(comp, m) + (m.played ? events : '') + foot);
+      h2hBlock(comp, m) + (m.played ? (m.cricket ? cricketCard(comp, m, 'match:' + m.id) : events) : '') + foot);
   }
 
   /* ------------------------------------------------------- player profile */
@@ -11744,7 +12200,7 @@ h3 { font-size: 1.05rem; }
     var tries = E.hasTries(sp);
     return '<div class="table-wrap"><table class="data"><thead><tr>' +
       '<th class="l">' + (label || 'Season') + '</th><th>Apps</th>' + (tries ? '<th>Tries</th>' : '') +
-      '<th>' + esc(sp.scoreWord) + '</th><th>Assists</th><th title="Player of the match">POTM</th>' +
+      '<th>' + esc(sp.scoreWord) + '</th><th>' + esc(AW(sp)) + '</th><th title="Player of the match">POTM</th>' +
       '</tr></thead><tbody>' + rowsHtml + '</tbody></table></div>';
   }
 
@@ -11757,6 +12213,10 @@ h3 { font-size: 1.05rem; }
       (m.events || []).forEach(function (ev) {
         if (ev.s === p.id) { g += ev.v || 1; if (E.isTry(sp, ev.v)) tr++; }
         if (ev.a === p.id) a++;
+      });
+      // a bowler's wickets come off the scorecard
+      if (m.cricket) ['h', 'a'].forEach(function (sd) {
+        (m.cricket[sd].bowl || []).forEach(function (b) { if (b[0] === p.id) a += b[3]; });
       });
       var star = m.potm === p.id;
       if (!g && !a && !star) return;
@@ -11773,7 +12233,7 @@ h3 { font-size: 1.05rem; }
         var what = [];
         if (x.tr) what.push(plural(x.tr, 'try', 'tries'));
         if (x.g) what.push(plural(x.g, one, many));
-        if (x.a) what.push(plural(x.a, 'assist', 'assists'));
+        if (x.a) what.push(aw(sp, x.a));
         var rd = comp.origin ? 'Game ' + (m.md + 1) : m.stage === 'league' ? 'Rd ' + (m.md + 1) : (m.round || 'Rd ' + (m.md + 1));
         return '<tr' + (linkable ? ' class="clickable" data-act="match" data-id="' + esc(m.id) + '"' : '') + '>' +
           '<td class="l muted nowrap small">' + esc(rd) + '</td>' +
@@ -11810,8 +12270,9 @@ h3 { font-size: 1.05rem; }
         tile('Appearances', p.apps, tries && p.motm ? plural(p.motm, 'player of the match', 'players of the match') : '\u00a0') +
         (tries ? tile('Tries', p.t || 0, perGame(p.t || 0, p.apps)) : '') +
         tile(sp.scoreWord, p.g, perGame(p.g, p.apps)) +
-        tile('Assists', p.a, perGame(p.a, p.apps)) +
-        (tries ? '' : tile('Player of the match', p.motm || 0, '\u00a0')) +
+        tile(AW(sp), p.a, perGame(p.a, p.apps)) +
+        (tries ? '' : E.isCricket(sp) ? tile('High score', p.hs || 0, plural(p.f100 || 0, 'hundred', 'hundreds') + ' \u00b7 ' + plural(p.f50 || 0, 'fifty', 'fifties'))
+          : tile('Player of the match', p.motm || 0, '\u00a0')) +
       '</div>';
 
     var seasons = (p.log || []).length + (p.apps ? 1 : 0);
@@ -11820,8 +12281,9 @@ h3 { font-size: 1.05rem; }
         tile('Appearances', p.capps, plural(Math.max(seasons, p.capps ? 1 : 0), wc ? 'edition' : comp.origin ? 'series' : 'season', wc ? 'editions' : comp.origin ? 'series' : 'seasons')) +
         (tries ? tile('Tries', p.ct || 0, perGame(p.ct || 0, p.capps)) : '') +
         tile(sp.scoreWord, p.cg, perGame(p.cg, p.capps)) +
-        (tries ? '' : tile('Assists', p.ca, perGame(p.ca, p.capps))) +
-        tile('Player of the match', p.cmotm || 0, tries ? plural(p.ca, 'assist', 'assists') : '\u00a0') +
+        (tries ? '' : tile(AW(sp), p.ca, perGame(p.ca, p.capps))) +
+        (E.isCricket(sp) ? tile('Best score', p.chs || 0, plural(p.cf100 || 0, 'hundred', 'hundreds') + ' \u00b7 ' + plural(p.cf50 || 0, 'fifty', 'fifties'))
+          : tile('Player of the match', p.cmotm || 0, tries ? aw(sp, p.ca) : '\u00a0')) +
       '</div>';
 
     // State of Origin, from either side of the link
@@ -11853,7 +12315,7 @@ h3 { font-size: 1.05rem; }
             tile('Origin games', rp.capps, plural(nSeries, 'series', 'series') + (rWon ? ', ' + rWon + ' won' : '')) +
             (tries ? tile('Tries', rp.ct || 0, perGame(rp.ct || 0, rp.capps)) : '') +
             tile(sp.scoreWord, rp.cg, perGame(rp.cg, rp.capps)) +
-            tile('Player of the match', rp.cmotm || 0, plural(rp.ca, 'assist', 'assists')) +
+            tile('Player of the match', rp.cmotm || 0, aw(sp, rp.ca)) +
           '</div>' +
           '<div class="btn-row" style="margin-bottom:14px;align-items:center">' +
             '<span class="small muted">' + (rec.inSquad ? 'In the ' + esc(rec.side.abbr) + ' squad this year.' : 'Not in this year\u2019s squad.') + '</span>' +
@@ -11969,17 +12431,21 @@ h3 { font-size: 1.05rem; }
     }
 
     return '<div class="stack">' +
-      '<div class="card"><div class="card-head"><h3>Top scorers</h3>' +
+      '<div class="card"><div class="card-head"><h3>' + (E.isCricket(sp) ? 'Most runs' : 'Top scorers') + '</h3>' +
         (isWorldCup(comp) ? '<span class="badge">' + esc(phaseLabel(phase)) + '</span>' : '') +
         '<span class="badge badge-accent">Leading ' + esc(sp.scoreWordOne) + ' scorer: ' +
         esc(scorers[0].p.name) + '</span></div>' +
         plist(scorers, function (x) { return x.g; }, sp.scoreWord) + '</div>' +
       '<div class="grid grid-2">' +
-        '<div class="card"><div class="card-head"><h3>Most assists</h3></div>' +
-          (assists.length ? plist(assists, function (x) { return x.a; }, 'Assists') :
-            '<div class="card-body"><p class="muted small" style="margin:0">No assists recorded.</p></div>') + '</div>' +
-        '<div class="card"><div class="card-head"><h3>' + esc(sp.scoreWord) + ' + assists</h3></div>' +
-          plist(contrib, function (x) { return x.g + x.a; }, 'Total') + '</div>' +
+        '<div class="card"><div class="card-head"><h3>Most ' + esc(AW(sp).toLowerCase()) + '</h3></div>' +
+          (assists.length ? plist(assists, function (x) { return x.a; }, esc(AW(sp))) :
+            '<div class="card-body"><p class="muted small" style="margin:0">No ' + esc(AW(sp).toLowerCase()) + ' yet.</p></div>') + '</div>' +
+        (E.isCricket(sp)
+          ? '<div class="card"><div class="card-head"><h3>Highest scores</h3></div>' +
+            plist(scorers.slice().filter(function (x) { return x.p.hs; }).sort(function (x, y) { return (y.p.hs || 0) - (x.p.hs || 0); }).slice(0, 12),
+              function (x) { return x.p.hs + ((x.p.f100 || 0) ? ' <span class="tiny muted">' + x.p.f100 + '\u00d7100</span>' : ''); }, 'Best') + '</div>'
+          : '<div class="card"><div class="card-head"><h3>' + esc(sp.scoreWord) + ' + assists</h3></div>' +
+            plist(contrib, function (x) { return x.g + x.a; }, 'Total') + '</div>') +
       '</div>' + motmCard(comp) + '</div>';
   }
 
@@ -13212,7 +13678,7 @@ h3 { font-size: 1.05rem; }
     if (show === 'retired') rows = rows.filter(function (r) { return r.retired; });
 
     var keys = [['apps', 'Apps']].concat(tries ? [['tr', 'Tries']] : [])
-      .concat([['g', sp.scoreWord], ['a', 'Assists'], ['m', 'POTM']]);
+      .concat([['g', sp.scoreWord], ['a', AW(sp)], ['m', 'POTM']]);
     var sortK = keys.some(function (k) { return k[0] === ui.hpSort; }) ? ui.hpSort : (tries ? 'tr' : 'g');
     rows.sort(function (x, y) { return y[sortK] - x[sortK] || y.apps - x.apps || x.name.localeCompare(y.name); });
     var total = rows.length, cap = ui.hpAll ? total : 50;
@@ -13231,7 +13697,7 @@ h3 { font-size: 1.05rem; }
     var table = rows.length ? '<div class="table-wrap"><table class="data"><thead><tr>' +
       '<th class="l" style="width:34px">#</th><th class="l">Player</th><th class="l">Team</th>' +
       '<th class="col-hide-sm">' + (comp.origin ? 'Series' : comp.format === 'worldcup' ? 'Editions' : 'Seasons') + '</th><th>Apps</th>' + (tries ? '<th>Tries</th>' : '') +
-      '<th>' + esc(sp.scoreWord) + '</th><th class="col-hide-sm">Assists</th><th class="col-hide-sm" title="Player of the match">POTM</th>' +
+      '<th>' + esc(sp.scoreWord) + '</th><th class="col-hide-sm">' + esc(AW(sp)) + '</th><th class="col-hide-sm" title="Player of the match">POTM</th>' +
       '</tr></thead><tbody>' +
       rows.slice(0, cap).map(function (r, i) {
         return '<tr><td class="pos l">' + (i + 1) + '</td>' +
@@ -13264,7 +13730,7 @@ h3 { font-size: 1.05rem; }
       '<div class="table-wrap"><table class="data"><thead><tr>' +
       '<th class="l" style="width:34px">#</th><th class="l">Player</th><th class="l">Team</th>' +
       '<th class="col-hide-sm">Seasons</th><th class="col-hide-sm">Best season</th>' +
-      '<th>Assists</th><th class="strong">' + esc(sportOf(comp).scoreWord) + '</th>' +
+      '<th>' + esc(AW(sportOf(comp))) + '</th><th class="strong">' + esc(sportOf(comp).scoreWord) + '</th>' +
       '</tr></thead><tbody>' +
       list.map(function (p, i) {
         var t = comp.teams[p.t];
@@ -13401,7 +13867,7 @@ h3 { font-size: 1.05rem; }
           return '<tr><td class="pos l">' + (i + 1) + '</td>' +
             '<td class="l strong">' + esc(sc.n) + '</td>' +
             '<td class="l muted">' + esc(rec.names[sc.t]) + '</td>' +
-            '<td class="strong">' + sc.g + '</td><td class="muted small">' + sc.a + ' ast</td></tr>';
+            '<td class="strong">' + sc.g + '</td><td class="muted small">' + sc.a + ' ' + (E.isCricket(sportOf(comp)) ? 'wkts' : 'ast') + '</td></tr>';
         }).join('') + '</tbody></table></div>';
     }
     var scorers = scorerTable(rec.scorers,
@@ -13821,7 +14287,7 @@ h3 { font-size: 1.05rem; }
       '<div class="table-wrap"><table class="data"><thead><tr><th class="l">Player</th><th class="l">Pos</th>' +
       '<th class="col-hide-sm">Rating</th><th>Apps</th>' +
       (wc ? '<th>Qualifying</th><th class="strong">Finals</th>'
-          : '<th>' + esc(sportOf(comp).scoreWord) + '</th><th>Assists</th>') +
+          : '<th>' + esc(sportOf(comp).scoreWord) + '</th><th>' + esc(AW(sportOf(comp))) + '</th>') +
       '<th class="strong col-hide-sm">Career</th>' +
       '</tr></thead><tbody>' +
       squad.map(function (p) {
